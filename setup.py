@@ -54,6 +54,9 @@ setup(
         'Programming Language :: Python :: 3.7',
         'Programming Language :: Python :: 3.8',
         'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
         'Topic :: Scientific/Engineering',
         'Topic :: Scientific/Engineering :: Mathematics',
         'Topic :: Scientific/Engineering :: Artificial Intelligence',
@@ -71,10 +74,10 @@ setup(
     install_requires=[
         'numpy>=1.16.0',
         'Pillow>=4.0.0',
-        'tflite-runtime==2.5.0.post1',
+        'tflite-runtime>=2.5.0',
     ],
     **({
         'has_ext_modules': lambda: True
     } if 'WRAPPER_NAME' in os.environ else {}),
-    python_requires='>=3.5.2',
+    python_requires='>=3.6',
 )

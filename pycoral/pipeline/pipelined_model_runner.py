@@ -21,6 +21,7 @@ TPUs </docs/edgetpu/pipeline/>`_.
 import numpy as np
 
 from pycoral.pybind import _pywrap_coral
+from pycoral.utils.edgetpu import _get_interpreter_handle
 
 
 def _get_names(details):
@@ -67,7 +68,7 @@ class PipelinedModelRunner:
 
     self._interpreters = interpreters
     self._runner = _pywrap_coral.PipelinedModelRunnerWrapper(
-        [i._native_handle() for i in interpreters])
+        [_get_interpreter_handle(i) for i in interpreters])
 
     self._input_types = {}
     for d in self._interpreters[0].get_input_details():

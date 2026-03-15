@@ -85,12 +85,16 @@ def make_interpreter(model_path_or_content, device=None, delegate=None):
     delegates = [delegate]
   else:
     delegates = [load_edgetpu_delegate({'device': device} if device else {})]
+  # tflite-runtime >= 2.7 renamed `experimental_delegates` to `delegates`.
+  import inspect
+  _interp_params = inspect.signature(tflite.Interpreter.__init__).parameters
+  _delegate_key = 'delegates' if 'delegates' in _interp_params else 'experimental_delegates'
   if isinstance(model_path_or_content, bytes):
     return tflite.Interpreter(
-        model_content=model_path_or_content, experimental_delegates=delegates)
+        model_content=model_path_or_content, **{_delegate_key: delegates})
   else:
     return tflite.Interpreter(
-        model_path=model_path_or_content, experimental_delegates=delegates)
+        model_path=model_path_or_content, **{_delegate_key: delegates})
 
 
 # ctypes definition of GstMapInfo. This is a stable API, guaranteed to be
@@ -133,6 +137,16 @@ except (ImportError, ValueError, OSError):
   pass
 
 
+def _get_interpreter_handle(interpreter):
+  """Returns the native handle of a TFLite interpreter.
+
+  tflite-runtime exposes this via the private ``_native_handle()`` method.
+  This helper centralises the access so future public-API replacements only
+  need to be updated in one place.
+  """
+  return interpreter._native_handle()  # pylint:disable=protected-access
+
+
 def _is_valid_ctypes_input(input_data):
   if not isinstance(input_data, tuple):
     return False
@@ -173,7 +187,7 @@ def run_inference(interpreter, input_data):
   input_shape = interpreter.get_input_details()[0]['shape']
   expected_input_size = np.prod(input_shape)
 
-  interpreter_handle = interpreter._native_handle()  # pylint:disable=protected-access
+  interpreter_handle = _get_interpreter_handle(interpreter)
   if isinstance(input_data, bytes):
     _check_input_size(len(input_data), expected_input_size)
     invoke_with_bytes(interpreter_handle, input_data)

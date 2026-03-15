@@ -200,9 +200,12 @@ def get_objects(interpreter,
   # If a model has signature, we use the signature output tensor names to parse
   # the results. Otherwise, we parse the results based on some assumption of the
   # output tensor order and size.
-  # pylint: disable=protected-access
-  signature_list = interpreter._get_full_signature_list()
-  # pylint: enable=protected-access
+  # get_signature_list() is the public API (tflite-runtime >= 2.6).
+  # Fall back to the private _get_full_signature_list() for older versions.
+  if hasattr(interpreter, 'get_signature_list'):
+    signature_list = interpreter.get_signature_list()
+  else:
+    signature_list = interpreter._get_full_signature_list()  # pylint: disable=protected-access
   if signature_list:
     if len(signature_list) > 1:
       raise ValueError('Only support model with one signature.')
